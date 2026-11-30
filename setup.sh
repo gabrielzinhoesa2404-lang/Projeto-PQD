@@ -6,29 +6,14 @@ if [ -n "$IMG_FILE" ]; then
 fi
 
 cat << 'EOF' > settings.gradle
-pluginManagement {
-    repositories {
-        google()
-        mavenCentral()
-        gradlePluginPortal()
-    }
-}
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
 rootProject.name = "ProjetoPQD"
 include ':app'
 EOF
 
 cat << 'EOF' > build.gradle
-plugins {
-    id 'com.android.application' version '8.5.2' apply false
-    id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
-}
+plugins { id 'com.android.application' version '8.5.2' apply false; id 'org.jetbrains.kotlin.android' version '1.9.24' apply false }
 EOF
 
 cat << 'EOF' > gradle.properties
@@ -38,33 +23,15 @@ kotlin.code.style=official
 EOF
 
 cat << 'EOF' > app/build.gradle
-plugins {
-    id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
-}
+plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
 android {
     namespace 'com.projetopqd.app'
     compileSdk 34
-    defaultConfig {
-        applicationId "com.projetopqd.app"
-        minSdk 24
-        targetSdk 34
-        versionCode 2
-        versionName "2.0"
-    }
-    buildFeatures {
-        compose true
-    }
-    composeOptions {
-        kotlinCompilerExtensionVersion '1.5.14'
-    }
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = '17'
-    }
+    defaultConfig { applicationId "com.projetopqd.app"; minSdk 24; targetSdk 34; versionCode 2; versionName "2.0" }
+    buildFeatures { compose true }
+    composeOptions { kotlinCompilerExtensionVersion '1.5.14' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = '17' }
 }
 dependencies {
     implementation platform('androidx.compose:compose-bom:2024.06.00')
@@ -76,14 +43,10 @@ dependencies {
 }
 EOF
 
-cat << 'EOF' > app/src/main/res/values/strings.xml
-<resources>
-    <string name="app_name">Projeto PQD</string>
-</resources>
-EOF
+printf '<resources><string name="app_name">Projeto PQD</string></resources>\n' > app/src/main/res/values/strings.xml
 
-cat << 'EOF' > app/src/main/AndroidManifest.xml
-<?xml version="1.0" encoding="utf-8"?>
+python3 -c '
+xml = """<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://android.com">
     <application
         android:allowBackup="true"
@@ -103,4 +66,6 @@ cat << 'EOF' > app/src/main/AndroidManifest.xml
         </activity>
     </application>
 </manifest>
-EOF
+"""
+open("app/src/main/AndroidManifest.xml", "w").write(xml)
+'
