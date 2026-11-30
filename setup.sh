@@ -2,7 +2,7 @@ mkdir -p app/src/main/res/drawable
 mkdir -p app/src/main/res/values
 IMG_FILE=$(ls *.jpg *.png 2>/dev/null | head -n 1)
 if [ -n "$IMG_FILE" ]; then
-  cp "$IMG_FILE" app/src/main/res/drawable/ic_launcher_pqd.jpg
+  pip install -q pillow && python3 -c "from PIL import Image; Image.open('$IMG_FILE').resize((256,256)).save('app/src/main/res/drawable/ic_launcher_pqd.png')"
 fi
 
 cat << 'EOF' > settings.gradle
