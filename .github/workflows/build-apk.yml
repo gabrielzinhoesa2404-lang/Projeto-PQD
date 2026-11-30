@@ -1,3 +1,4 @@
+
 name: Gerar APK PQD
 
 on:
@@ -18,19 +19,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Extrair projeto
         run: |
-          mkdir android-project
+          mkdir -p android-project
           unzip -o *.zip -d android-project
 
       - name: Compilar APK
         run: |
-          cd android-project
+          PROJECT_DIR=$(dirname $(find android-project -name "build.gradle*" | head -n 1))
+          cd "$PROJECT_DIR"
           gradle assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
           name: PROJETO_PQD_APK
-          path: android-project/app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app-debug.apk"
