@@ -72,7 +72,7 @@ fun AppProjetoPQD() {
     var checksTreino by remember { mutableStateOf(carregarChecks(prefs)) }
 
     fun salvarNovoRegistro(reg: RegistroTAF) {
-        val novaLista = listOf(reg) + registros
+        val novaLista = listOf(reg).plus(registros)
         registros = novaLista
         salvarRegistros(prefs, novaLista)
     }
@@ -90,7 +90,7 @@ fun AppProjetoPQD() {
             )
         },
         bottomBar = {
-            NavigationBar(containerColor = CardDark, contentColor = TextLight, tonalElevation = 8.dp) {
+            NavigationBar(containerColor = CardDark, contentColor = TextLight, tonalElevation = 0.dp) {
                 val itens = listOf(
                     Triple("Treinos", Icons.Default.FitnessCenter, 0),
                     Triple("Registros", Icons.Default.EditNote, 1),
@@ -163,7 +163,10 @@ fun CabecalhoPQD(semanaAtual: Int, onMudarSemana: (Int) -> Unit) {
             }
             DropdownMenu(expanded = menuAberto, onDismissRequest = { menuAberto = false }) {
                 (1..16).forEach { sem ->
-                    DropdownMenuItem(text = { Text("Semana $sem") }, onClick = { onMudarSemana(sem); menuAberto = false })
+                    DropdownMenuItem(
+                        text = { Text("Semana $sem") },
+                        onClick = { onMudarSemana(sem); menuAberto = false }
+                    )
                 }
             }
         }
@@ -175,14 +178,39 @@ fun TelaTreinos(semanaAtual: Int, checks: Map<String, Boolean>, onToggle: (Strin
     val dias = listOf("SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM")
     var diaSel by remember { mutableIntStateOf(0) }
     val plano = mapOf(
-        0 to ("Segunda-feira • FORÇA SUPERIOR" to listOf("Barra Fixa (Rumo às 25)" to "5 séries submáximas limpas", "Flexão (Rumo às 50)" to "4 séries até perto da falha", "Abdominal Supra/Infra" to "4x30 repetições")),
-        1 to ("Terça-feira • TIROS DE VELOCIDADE" to listOf("Aquecimento + Trote" to "10 min leve", "Tiros de 400m" to "6 a 8 tiros fortes com 1min30 descanso", "Desaquecimento" to "5 min caminhando")),
-        2 to ("Quarta-feira • RESISTÊNCIA" to listOf("Pirâmide Barra Fixa" to "1-2-3-4-5-4-3-2-1 reps", "Flexão Explosiva" to "4 séries cadenciadas", "Prancha Isométrica" to "3x 1 minuto")),
-        3 to ("Quinta-feira • CORRIDA TROTE" to listOf("Trote Contínuo" to "30 a 40 min em ritmo confortável", "Mobilidade" to "10 min após corrida")),
-        4 to ("Sexta-feira • SIMULADO TAF" to listOf("Máximo de Barra" to "Buscar recorde (Meta: 25)", "Máximo de Flexão" to "Buscar recorde (Meta: 50)", "Simulado 3.200m" to "Ritmo forte até fechar 3.200m")),
-        5 to ("Sábado • RODAGEM LEVE" to listOf("Trote Regenerativo" to "20 a 25 min solto", "Abdominal Remador" to "4x25 repetições")),
-        6 to ("Domingo • DESCANSO" to listOf("Recuperação Muscular" to "Hidratação, sono e alongamento"))
+        0 to ("Segunda-feira • FORÇA SUPERIOR" to listOf(
+            "Barra Fixa (Rumo às 25)" to "5 séries submáximas limpas",
+            "Flexão de Braço" to "4x 20-30 repetições controladas",
+            "Isometria na Barra" to "3x tempo máximo no queixo acima"
+        )),
+        1 to ("Terça-feira • TIROS DE VELOCIDADE" to listOf(
+            "Aquecimento + Trote" to "10 min leve",
+            "Tiros de 400m" to "6x 400m forte com 90s descanso",
+            "Desaquecimento" to "5 min caminhada/trote"
+        )),
+        2 to ("Quarta-feira • RESISTÊNCIA" to listOf(
+            "Pirâmide Barra Fixa" to "1-2-3-4-5-4-3-2-1 reps",
+            "Flexão Explosiva" to "4x 15 repetições",
+            "Abdominal Supra/Infra" to "4x 30 repetições"
+        )),
+        3 to ("Quinta-feira • CORRIDA TROTE" to listOf(
+            "Trote Contínuo" to "30 a 40 min em ritmo confortável",
+            "Mobilidade Articular" to "10 min foco em quadril e tornozelo"
+        )),
+        4 to ("Sexta-feira • SIMULADO TAF" to listOf(
+            "Máximo de Barra" to "Buscar recorde (Meta: 25)",
+            "Máximo de Flexão" to "Sem pausa excessiva",
+            "Corrida 12 min" to "Buscar 3.200m+"
+        )),
+        5 to ("Sábado • RODAGEM LEVE" to listOf(
+            "Trote Regenerativo" to "20 a 25 min solto",
+            "Abdominal Remador" to "4x 25 repetições"
+        )),
+        6 to ("Domingo • DESCANSO" to listOf(
+            "Recuperação Muscular" to "Hidratação, sono e alongamento"
+        ))
     )
+
     val marcados = dias.indices.count { d -> checks["s${semanaAtual}_d${d}_0"] == true }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -196,7 +224,11 @@ fun TelaTreinos(semanaAtual: Int, checks: Map<String, Boolean>, onToggle: (Strin
             dias.forEachIndexed { idx, nome ->
                 val ativo = diaSel == idx
                 Box(
-                    modifier = Modifier.clip(CircleShape).background(if (ativo) OliveAccent else CardDark).clickable { diaSel = idx }.padding(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .background(if (ativo) OliveAccent else CardDark)
+                        .clickable { diaSel = idx },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(nome, color = if (ativo) BgDark else TextLight, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -204,8 +236,3 @@ fun TelaTreinos(semanaAtual: Int, checks: Map<String, Boolean>, onToggle: (Strin
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
-        val (tituloDia, exercicios) = plano[diaSel]!!
-        Card(colors = CardDefaults.cardColors(containerColor = CardDark), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(tituloDia, color = GoldAccent, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Spacer(modifier = Modifier.height(12.dp))
